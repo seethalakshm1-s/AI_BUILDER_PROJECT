@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 
@@ -16,7 +15,6 @@ def read_faq(path):
         print("Expected location:", file_path)
         return []
 
-    # Read the FAQ file
     try:
         lines = file_path.read_text(encoding="utf-8").splitlines()
 
@@ -29,7 +27,6 @@ def read_faq(path):
                     "text": ""
                 })
 
-            # Store answers
             elif sections and line.strip():
                 old = sections[-1]["text"]
 
@@ -43,8 +40,6 @@ def read_faq(path):
         print("Error reading FAQ:", error)
         return []
 
-
-# Main program
 if __name__ == "__main__":
 
     sections = read_faq("data/faq.md")
