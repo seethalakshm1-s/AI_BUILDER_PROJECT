@@ -57,22 +57,29 @@ faq = {
 }
 
 
-@app.route("/")
+# Home page - GET and POST
+@app.route("/", methods=["GET", "POST"])
 def home():
-    return render_template("index.html")
+
+    question = ""
+
+    if request.method == "POST":
+        question = request.form.get("question", "").strip()
+
+    return render_template("index.html", question=question)
 
 
+# Chatbot API - POST JSON request
 @app.route("/ask", methods=["POST"])
 def ask():
 
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
 
     question = data.get("question", "").lower().strip()
 
     if not question:
         return jsonify({"answer": "Please enter a question."})
 
-    # Greeting responses
     greetings = [
         "hi", "hello", "hey",
         "good morning", "good evening",
@@ -84,7 +91,6 @@ def ask():
             "answer": "Hello! Welcome to College FAQ Assistant. How can I help you?"
         })
 
-    # Search FAQ keywords
     for category, details in faq.items():
 
         for keyword in details["keywords"]:
@@ -94,13 +100,11 @@ def ask():
                     "answer": details["answer"]
                 })
 
-    # Thank you response
     if "thank" in question:
         return jsonify({
             "answer": "You're welcome! Happy to help you."
         })
 
-    # Unknown question
     return jsonify({
         "answer": "I couldn't find an answer to that question. You can ask me about admissions, placements, fees, courses, exams, library, hostel or transport."
     })
