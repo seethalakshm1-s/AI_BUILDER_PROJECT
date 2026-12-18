@@ -1,4 +1,3 @@
-
 import os
 import sys
 
@@ -6,9 +5,7 @@ import requests
 from dotenv import load_dotenv
 
 load_dotenv()
-
 key = os.getenv("GEMINI_API_KEY")
-
 if not key:
     sys.exit("No key found. Add GEMINI_API_KEY=your-key to the .env file.")
 
@@ -22,9 +19,7 @@ reply = requests.post(
     },
     timeout=30,
 )
-
 print("Status:", reply.status_code)
-
 if reply.status_code != 200:
     sys.exit(reply.text)
 
