@@ -106,8 +106,8 @@ def ask():
         })
 
     return jsonify({
-        "answer": "I couldn't find an answer to that question. You can ask me about admissions, placements, fees, courses, exams, library, hostel or transport."
-    })
+    "answer": "I do not know. Please contact the office."
+})
 
 
 if __name__ == "__main__":

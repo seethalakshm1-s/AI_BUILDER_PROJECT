@@ -49,5 +49,4 @@ Python + Flask (existing project).
 ## 6. Approval
 
 Approved by: __________________
-
 Date: __________________
