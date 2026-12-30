@@ -3,111 +3,116 @@ from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
 
-# College FAQ database
+# College FAQ data
 faq = {
     "admission": {
-        "keywords": ["admission", "apply", "application", "join", "enrollment"],
-        "answer": "Currently, admissions are open. You can apply for admission now. Please contact the admission office for application details."
+        "keywords": ["admission", "apply", "application", "join", "eligibility"],
+        "answer": "For admission details, please contact the college admission office. They can guide you about eligibility and application procedures."
     },
 
-    "placement": {
-        "keywords": ["placement", "placements", "job", "company", "campus interview", "recruitment"],
-        "answer": "Our college provides placement training, aptitude training and campus interviews."
+    "fees": {
+        "keywords": ["fee", "fees", "payment", "scholarship", "installment"],
+        "answer": "For the latest fee structure and scholarship details, please contact the college accounts office."
+    },
+
+    "courses": {
+        "keywords": ["course", "courses", "department", "degree", "program"],
+        "answer": "Please contact the academic office for the complete list of available courses and eligibility details."
+    },
+
+    "placements": {
+        "keywords": ["placement", "job", "company", "internship", "training"],
+        "answer": "Our college provides placement-related training and interview preparation. Contact the placement office for current company and placement details."
     },
 
     "timing": {
-        "keywords": ["timing", "time", "college hours", "college start", "college close"],
-        "answer": "College timing is from 9:00 AM to 4:00 PM, Monday to Friday."
-    },
-
-    "fee": {
-        "keywords": ["fee", "fees", "fee structure", "cost", "payment", "tuition"],
-        "answer": "For fee structure details, please contact the college accounts office."
+        "keywords": ["timing", "time", "working hours", "college hours"],
+        "answer": "College working hours are 9 AM to 4 PM, Monday to Friday."
     },
 
     "library": {
-        "keywords": ["library", "books", "reading", "borrow books"],
-        "answer": "The library is open from 9:00 AM to 5:00 PM."
-    },
-
-    "course": {
-        "keywords": ["course", "courses", "department", "degree", "program"],
-        "answer": "Our college offers various UG and PG courses."
-    },
-
-    "exam": {
-        "keywords": ["exam", "exams", "examination", "timetable", "test", "result"],
-        "answer": "Exam schedules and timetables are announced by the examination department."
-    },
-
-    "holiday": {
-        "keywords": ["holiday", "holidays", "leave", "vacation"],
-        "answer": "Please check the official college notice board for holiday updates."
+        "keywords": ["library", "book", "books", "reading"],
+        "answer": "The library is available from 9 AM to 5 PM. Contact the librarian for book borrowing details."
     },
 
     "hostel": {
-        "keywords": ["hostel", "accommodation", "room", "stay"],
-        "answer": "Please contact the college hostel office for accommodation details."
+        "keywords": ["hostel", "accommodation", "room", "food"],
+        "answer": "Please contact the college hostel office for accommodation, food and fee details."
     },
 
     "transport": {
-        "keywords": ["transport", "bus", "bus route", "college bus", "pickup"],
-        "answer": "Please contact the transport department for bus route details."
+        "keywords": ["transport", "bus", "bus pass", "college bus"],
+        "answer": "Please contact the transport office for bus routes, timings and transport fees."
+    },
+
+    "exam": {
+        "keywords": ["exam", "examination", "semester", "test", "result"],
+        "answer": "Please contact the examination office for exam schedules, results and related information."
+    },
+
+    "holiday": {
+        "keywords": ["holiday", "leave", "working day"],
+        "answer": "Please check the latest college circular or contact the college office for holiday information."
     }
 }
 
 
-# Home page - GET and POST
-@app.route("/", methods=["GET", "POST"])
+def get_answer(question):
+
+    question = question.lower().strip()
+
+    # Greetings
+    greetings = [
+        "hi", "hello", "hey",
+        "good morning", "good afternoon",
+        "good evening", "good moring"
+    ]
+
+    if question in greetings:
+        return "Hello! Welcome to College FAQ Assistant. How can I help you today?"
+
+    # Thank you
+    if question in ["thanks", "thank you", "thankyou"]:
+        return "You're welcome! Feel free to ask me anything about our college."
+
+    # Goodbye
+    if question in ["bye", "goodbye", "see you"]:
+        return "Goodbye! Have a great day!"
+
+    # Find matching FAQ
+    for category in faq.values():
+
+        for keyword in category["keywords"]:
+
+            if keyword in question:
+                return category["answer"]
+
+    # Unknown question
+    return "I do not know. Please contact the college office."
+
+
+@app.route("/")
 def home():
-
-    question = ""
-
-    if request.method == "POST":
-        question = request.form.get("question", "").strip()
-
-    return render_template("index.html", question=question)
+    return render_template("index.html")
 
 
-# Chatbot API - POST JSON request
 @app.route("/ask", methods=["POST"])
 def ask():
 
     data = request.get_json(silent=True) or {}
 
-    question = data.get("question", "").lower().strip()
+    question = data.get("question", "").strip()
 
     if not question:
-        return jsonify({"answer": "Please enter a question."})
-
-    greetings = [
-        "hi", "hello", "hey",
-        "good morning", "good evening",
-        "good afternoon"
-    ]
-
-    if question in greetings:
         return jsonify({
-            "answer": "Hello! Welcome to College FAQ Assistant. How can I help you?"
-        })
+            "answer": "Please enter a question."
+        }), 400
 
-    for category, details in faq.items():
-
-        for keyword in details["keywords"]:
-
-            if keyword in question:
-                return jsonify({
-                    "answer": details["answer"]
-                })
-
-    if "thank" in question:
-        return jsonify({
-            "answer": "You're welcome! Happy to help you."
-        })
+    answer = get_answer(question)
 
     return jsonify({
-    "answer": "I do not know. Please contact the office."
-})
+        "answer": answer
+    })
 
 
 if __name__ == "__main__":
