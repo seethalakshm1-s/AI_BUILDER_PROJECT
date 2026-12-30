@@ -2,7 +2,7 @@
 /* Google Font */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-/* Main Page */
+/* Global Settings */
 * {
     box-sizing: border-box;
 }
@@ -15,12 +15,12 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 30px 15px;
+    padding: 25px 15px;
 }
 
-/* Main Chatbot Card */
+/* Main Container */
 .container {
-    background: white;
+    background: #ffffff;
     width: 100%;
     max-width: 750px;
     padding: 35px;
@@ -33,111 +33,76 @@ body {
 h2 {
     text-align: center;
     color: #174ea6;
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 700;
-    margin: 0 0 12px;
+    margin: 0 0 10px;
 }
 
 p {
     text-align: center;
     color: #64748b;
-    font-size: 16px;
-    margin-bottom: 25px;
-}
-
-/* HTML POST Form */
-form {
-    display: flex;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-form input {
-    flex: 1;
-    min-width: 0;
-    padding: 15px;
-    border: 2px solid #dbeafe;
-    border-radius: 12px;
-    font-size: 15px;
-    outline: none;
-    transition: 0.3s;
-}
-
-form input:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 8px rgba(37, 99, 235, 0.15);
-}
-
-/* Form Result */
-.form-result {
-    background: #eff6ff;
-    color: #174ea6;
-    padding: 13px;
-    border-radius: 10px;
-    margin-bottom: 15px;
-    overflow-wrap: anywhere;
-}
-
-/* Horizontal Line */
-hr {
-    border: none;
-    border-top: 1px solid #e2e8f0;
-    margin: 25px 0;
+    font-size: 14px;
+    margin-bottom: 22px;
 }
 
 /* Chatbox */
 #chatbox {
-    height: 380px;
+    height: 400px;
     overflow-y: auto;
     border: 1px solid #dbeafe;
     padding: 18px;
-    border-radius: 15px;
-    margin-bottom: 18px;
+    border-radius: 16px;
+    margin-bottom: 20px;
     background: #f8fafc;
     scroll-behavior: smooth;
 }
 
 /* User Message */
 .user {
-    background: #dbeafe;
-    color: #174ea6;
-    padding: 13px 16px;
+    background: #2563eb;
+    color: white;
+    padding: 13px 17px;
     border-radius: 15px 15px 3px 15px;
-    margin: 12px 0 12px auto;
-    text-align: right;
+    margin: 14px 0 14px auto;
+    text-align: left;
     max-width: 85%;
     width: fit-content;
     overflow-wrap: anywhere;
     font-size: 14px;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.12);
 }
 
 /* Bot Message */
 .bot {
     background: white;
     color: #334155;
-    padding: 13px 16px;
+    padding: 13px 17px;
     border-radius: 15px 15px 15px 3px;
-    margin: 12px auto 12px 0;
+    margin: 14px auto 14px 0;
     max-width: 85%;
     width: fit-content;
     border: 1px solid #e2e8f0;
     overflow-wrap: anywhere;
     font-size: 14px;
+    line-height: 1.6;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
 }
 
 /* Chat Input Area */
 .input-area {
     display: flex;
     gap: 12px;
+    align-items: center;
 }
 
 .input-area input {
     flex: 1;
     min-width: 0;
-    padding: 16px;
+    padding: 15px 17px;
     border: 2px solid #dbeafe;
     border-radius: 12px;
-    font-size: 15px;
+    font-family: inherit;
+    font-size: 14px;
     outline: none;
     transition: 0.3s;
 }
@@ -147,30 +112,47 @@ hr {
     box-shadow: 0 0 8px rgba(37, 99, 235, 0.15);
 }
 
-/* Buttons */
+/* Send Button */
 button {
     background: linear-gradient(135deg, #2563eb, #174ea6);
     color: white;
     border: none;
     padding: 14px 25px;
     border-radius: 12px;
-    font-size: 15px;
+    font-family: inherit;
+    font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     background: linear-gradient(135deg, #174ea6, #0d3475);
     transform: translateY(-2px);
     box-shadow: 0 5px 15px rgba(23, 78, 166, 0.25);
 }
 
-button:active {
+button:active:not(:disabled) {
     transform: scale(0.97);
 }
 
-/* Chatbox Scrollbar */
+/* Disabled Button */
+button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Keyboard Hint */
+.hint {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 15px;
+    margin-bottom: 0;
+}
+
+/* Scrollbar */
 #chatbox::-webkit-scrollbar {
     width: 7px;
 }
@@ -180,31 +162,47 @@ button:active {
     border-radius: 10px;
 }
 
+#chatbox::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 /* Mobile Responsive */
 @media (max-width: 600px) {
 
     body {
-        padding: 15px;
+        padding: 12px;
     }
 
     .container {
         padding: 20px;
+        border-radius: 16px;
     }
 
     h2 {
-        font-size: 23px;
+        font-size: 22px;
     }
 
     #chatbox {
-        height: 350px;
+        height: 380px;
+        padding: 12px;
     }
 
-    form,
+    .user,
+    .bot {
+        max-width: 95%;
+        font-size: 13px;
+    }
+
     .input-area {
         gap: 8px;
     }
 
+    .input-area input {
+        padding: 12px;
+        font-size: 13px;
+    }
+
     button {
-        padding: 12px 16px;
+        padding: 12px 17px;
     }
 }

@@ -6,9 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>College FAQ Chatbot</title>
+    <title>College FAQ Assistant</title>
 
-    <!-- External CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -17,38 +16,15 @@
 
     <div class="container">
 
-        <h2>College FAQ Assistant</h2>
+        <h2>🎓 College FAQ Assistant</h2>
 
-        <p>Hi! Ask me anything about our college.</p>
+        <p>Your smart assistant for college information.</p>
 
-        <!-- Day 8: HTML POST Form -->
-        <form method="POST" action="/">
-
-            <input
-                type="text"
-                name="question"
-                placeholder="Enter your question..."
-                value="{{ question }}"
-                required
-            >
-
-            <button type="submit">Submit</button>
-
-        </form>
-
-        {% if question %}
-            <div class="form-result">
-                <strong>You entered:</strong> {{ question }}
-            </div>
-        {% endif %}
-
-        <hr>
-
-        <!-- Existing Chatbot -->
         <div id="chatbox">
 
             <div class="bot">
-                Bot: Hello! How can I help you today?
+                Bot: Hello! Welcome to College FAQ Assistant.
+                How can I help you today?
             </div>
 
         </div>
@@ -58,49 +34,61 @@
             <input
                 type="text"
                 id="chat-question"
-                placeholder="Type your question..."
-                onkeydown="if(event.key === 'Enter') askQuestion()"
+                placeholder="Ask about fees, courses, placements..."
+                autocomplete="off"
             >
 
-            <button type="button" onclick="askQuestion()">
-                Ask
+            <button type="button" id="ask-button"
+                    onclick="askQuestion()">
+                Send
             </button>
 
         </div>
 
+        <p class="hint">
+            Press Enter to send your question.
+        </p>
+
     </div>
 
-
-    <!-- JavaScript -->
     <script>
 
         async function askQuestion() {
 
-            let input = document.getElementById("chat-question");
+            const input = document.getElementById("chat-question");
+            const chatbox = document.getElementById("chatbox");
+            const button = document.getElementById("ask-button");
 
-            let chatbox = document.getElementById("chatbox");
-
-            let question = input.value.trim();
+            const question = input.value.trim();
 
             if (question === "") {
                 return;
             }
 
-            // Display user question
-            let userMessage = document.createElement("div");
-
+            // Display user message
+            const userMessage = document.createElement("div");
             userMessage.className = "user";
-
             userMessage.textContent = "You: " + question;
 
             chatbox.appendChild(userMessage);
 
             input.value = "";
 
+            // Loading message
+            const loading = document.createElement("div");
+            loading.className = "bot";
+            loading.textContent = "Bot: Typing...";
+
+            chatbox.appendChild(loading);
+
+            button.disabled = true;
+            input.disabled = true;
+
+            chatbox.scrollTop = chatbox.scrollHeight;
+
             try {
 
-                // Send POST request to Flask
-                let response = await fetch("/ask", {
+                const response = await fetch("/ask", {
 
                     method: "POST",
 
@@ -114,32 +102,43 @@
 
                 });
 
-                let data = await response.json();
+                if (!response.ok) {
+                    throw new Error("Server error");
+                }
 
-                // Display bot answer
-                let botMessage = document.createElement("div");
+                const data = await response.json();
 
-                botMessage.className = "bot";
-
-                botMessage.textContent = "Bot: " + data.answer;
-
-                chatbox.appendChild(botMessage);
+                loading.textContent =
+                    "Bot: " + (data.answer || "Sorry, no answer found.");
 
             } catch (error) {
 
-                let errorMessage = document.createElement("div");
+                loading.textContent =
+                    "Bot: Unable to connect to the server. Please try again.";
 
-                errorMessage.className = "bot";
+            } finally {
 
-                errorMessage.textContent = "Bot: Server connection failed.";
+                button.disabled = false;
+                input.disabled = false;
 
-                chatbox.appendChild(errorMessage);
+                input.focus();
+
+                chatbox.scrollTop = chatbox.scrollHeight;
 
             }
 
-            chatbox.scrollTop = chatbox.scrollHeight;
-
         }
+
+        // Enter key support
+        document.getElementById("chat-question")
+            .addEventListener("keydown", function(event) {
+
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    askQuestion();
+                }
+
+            });
 
     </script>
 
